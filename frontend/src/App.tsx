@@ -1,7 +1,13 @@
 import { useState } from "react";
 
+type Note = {
+  id: number;
+  title: string;
+  content: string
+}
+
 export default function App() {
-  const [notes, setNotes] = useState([
+  const [notes, setNotes] = useState<Note[]>([
     {
       id: 1,
       title: "Title 1",
@@ -24,17 +30,50 @@ export default function App() {
     },
   ]);
 
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+
+  const handleNoteClick = (note:Note) => {
+    setSelectedNote(note);
+    setTitle(note.title);
+    setContent(note.content);
+  }
+
+  const handleAddNote = (
+    event: React.FormEvent
+  ) => {
+    event.preventDefault();
+
+    const newNote: Note = {
+      id: notes.length+1,
+      title: title,
+      content: content,
+    }
+    setNotes([newNote, ...notes]);
+    setTitle("");
+    setContent("");
+  };
+
   return (
     <main className="flex flex-col lg:flex-row bg-stone-50 text-gray-800">
-      <div className="flex flex-col bg-white border-b h-min lg:border-r lg:border-b-0 border-gray-200 w-full lg:w-64  lg:h-screen sticky top-0 left-0 p-6 lg:p-0">
+      <form onSubmit={(event) => {handleAddNote(event)}} className="flex flex-col bg-white border-b h-min lg:border-r lg:border-b-0 border-gray-200 w-full lg:w-64  lg:h-screen sticky top-0 left-0 p-6 lg:p-0">
         <input
           type="text"
           placeholder="title"
+          value={title}
+          onChange={(event) => {
+            setTitle(event.target.value);
+          }}
           required
           className="border-1 m-6 p-2 rounded-md"
         />
         <textarea
           placeholder="Content"
+          value={content}
+          onChange={(event) => {
+            setContent(event.target.value);
+          }}
           rows={10}
           className="border-1 m-6 p-2 rounded-md"
         ></textarea>
@@ -44,7 +83,7 @@ export default function App() {
         >
           Add Note
         </button>
-      </div>
+      </form>
 
       <div className="grid grid-flow-row grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8 lg:gap-12 mt-4 lg:mt-10 m-4 md:m-6">
         {notes.map((note) => (
