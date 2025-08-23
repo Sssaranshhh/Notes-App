@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {fetchNotes, addNote, updateNote, deleteNote} from "./api";
 
 type Note = {
   _id: string;
@@ -8,10 +9,17 @@ type Note = {
 
 export default function App() {
   const [notes, setNotes] = useState<Note[]>([]);
-
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+
+  useEffect(() => {
+    const loadNotes = async () => {
+      const data = await fetchNotes();
+      setNotes(data);
+    };
+    loadNotes();
+  }, [])
 
   const handleNoteClick = (note: Note) => {
     setSelectedNote(note);
@@ -19,35 +27,27 @@ export default function App() {
     setContent(note.content);
   };
 
-  const handleAddNote = (event: React.FormEvent) => {
+  const handleAddNote = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    const newNote: Note = {
-      _id,
+    const newNote = await addNote({
       title: title,
       content: content,
-    };
+    });
+
     setNotes([newNote, ...notes]);
     setTitle("");
     setContent("");
   };
 
-  const handleUpdateNote = (event: React.FormEvent) => {
+  const handleUpdateNote = async (event: React.FormEvent) => {
     event.preventDefault();
 
     if (!selectedNote) return;
 
-    const updatedNote: Note = {
-      _id: selectedNote._id,
-      title: title,
-      content: content,
-    };
+    const updated = await updateNote(selectedNote._id, {title, content});
+    setNotes(notes.map((n) => (n._id === updated._id ? updated : n)));
 
-    const updatedNoteList = notes.map((note) =>
-      note._id === selectedNote._id ? updatedNote : note
-    );
-
-    setNotes(updatedNoteList);
     setTitle("");
     setContent("");
     setSelectedNote(null);
@@ -59,10 +59,10 @@ export default function App() {
     setSelectedNote(null);
   };
 
-  const deleteNote = (event: React.MouseEvent, note_id: number) => {
+  const handleDeleteNote = async (event: React.MouseEvent, note_id: string) => {
     event.stopPropagation();
-    const updatedNotes = notes.filter((note) => note._id !== note_id);
-    setNotes(updatedNotes);
+    await deleteNote(note_id)
+    setNotes(notes.filter((n) => n._id !== note_id));
   };
 
   return (
@@ -119,7 +119,7 @@ export default function App() {
         )}
       </form>
 
-      <div className="gr_id gr_id-flow-row gr_id-cols-1 md:gr_id-cols-2 lg:gr_id-cols-3 xl:gr_id-cols-4 gap-4 md:gap-8 lg:gap-12 mt-4 lg:mt-10 m-4 md:m-6">
+      <div className="grid grid-flow-row grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8 lg:gap-12 mt-4 lg:mt-10 m-4 md:m-6">
         {notes.map((note) => (
           <div
             key={note._id}
@@ -129,7 +129,7 @@ export default function App() {
             <div className="relative mb-5">
               <button
                 className="absolute right-2 text-xl cursor-pointer"
-                onClick={(event) => deleteNote(event, note._id)}
+                onClick={(event) => handleDeleteNote(event, note._id)}
               >
                 x
               </button>

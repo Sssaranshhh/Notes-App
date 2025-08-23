@@ -1,5 +1,5 @@
 import express from "express";
-import Note from "../models/notes.model.ts"
+import Note from "../models/notes.model.js"
 
 const router = express.Router();
 
