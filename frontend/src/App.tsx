@@ -1,34 +1,13 @@
 import { useState } from "react";
 
 type Note = {
-  id: number;
+  _id: string;
   title: string;
   content: string;
 };
 
 export default function App() {
-  const [notes, setNotes] = useState<Note[]>([
-    {
-      id: 1,
-      title: "Title 1",
-      content: "content 1",
-    },
-    {
-      id: 2,
-      title: "Title 2",
-      content: "content 2",
-    },
-    {
-      id: 3,
-      title: "Title 3",
-      content: "content 3",
-    },
-    {
-      id: 4,
-      title: "Title 4",
-      content: "content 4",
-    },
-  ]);
+  const [notes, setNotes] = useState<Note[]>([]);
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -44,7 +23,7 @@ export default function App() {
     event.preventDefault();
 
     const newNote: Note = {
-      id: notes.length + 1,
+      _id,
       title: title,
       content: content,
     };
@@ -59,13 +38,13 @@ export default function App() {
     if (!selectedNote) return;
 
     const updatedNote: Note = {
-      id: selectedNote.id,
+      _id: selectedNote._id,
       title: title,
       content: content,
     };
 
     const updatedNoteList = notes.map((note) =>
-      note.id === selectedNote.id ? updatedNote : note
+      note._id === selectedNote._id ? updatedNote : note
     );
 
     setNotes(updatedNoteList);
@@ -80,9 +59,9 @@ export default function App() {
     setSelectedNote(null);
   };
 
-  const deleteNote = (event: React.MouseEvent, noteId: number) => {
+  const deleteNote = (event: React.MouseEvent, note_id: number) => {
     event.stopPropagation();
-    const updatedNotes = notes.filter((note) => note.id !== noteId);
+    const updatedNotes = notes.filter((note) => note._id !== note_id);
     setNotes(updatedNotes);
   };
 
@@ -140,17 +119,17 @@ export default function App() {
         )}
       </form>
 
-      <div className="grid grid-flow-row grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8 lg:gap-12 mt-4 lg:mt-10 m-4 md:m-6">
+      <div className="gr_id gr_id-flow-row gr_id-cols-1 md:gr_id-cols-2 lg:gr_id-cols-3 xl:gr_id-cols-4 gap-4 md:gap-8 lg:gap-12 mt-4 lg:mt-10 m-4 md:m-6">
         {notes.map((note) => (
           <div
-            key={note.id}
+            key={note._id}
             onClick={() => handleNoteClick(note)}
             className="nth-of-type-[4n+1]:bg-orange-50 nth-of-type-[4n+2]:bg-sky-50 nth-of-type-[4n+3]:bg-rose-50 nth-of-type-[4n]:bg-emerald-50 w-full min-w-[250px] max-w-[350px] min-h-70 h-fit shadow-sm"
           >
             <div className="relative mb-5">
               <button
                 className="absolute right-2 text-xl cursor-pointer"
-                onClick={(event) => deleteNote(event, note.id)}
+                onClick={(event) => deleteNote(event, note._id)}
               >
                 x
               </button>
